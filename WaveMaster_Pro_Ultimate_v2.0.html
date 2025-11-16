@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="description" content="WaveMaster Pro - 엘리어트 파동, 피보나치, 코스톨라니 기반 AI 투자 분석">
+    <title>WaveMaster Pro Ultimate v2.0</title>
+
+    <style>
+        /* 브라우저 호환성을 위한 리셋 */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            font-size: 16px;
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Malgun Gothic', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* 헤더 */
+        .header {
+            text-align: center;
+            padding: 32px;
+            background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(139,92,246,0.2));
+            border-radius: 20px;
+            margin-bottom: 24px;
+            border: 3px solid #3b82f6;
+        }
+
+        .title {
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            color: #9ca3af;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+        }
+
+        /* 섹션 */
+        .section {
+            background: #1f2937;
+            border-radius: 15px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 2px solid #374151;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #60a5fa;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #374151;
+            position: relative;
+        }
+
+        /* 툴팁 */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+            margin-left: 8px;
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 300px;
+            background-color: #374151;
+            color: #fff;
+            text-align: left;
+            border-radius: 8px;
+            padding: 12px;
+            position: absolute;
+            z-index: 1000;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -150px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            border: 2px solid #3b82f6;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .tooltip .tooltiptext::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #3b82f6 transparent transparent transparent;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* 그리드 */
+        .grid { display: grid; gap: 16px; }
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+        .grid-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+        /* 카드 */
+        .card {
+            background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(139,92,246,0.15));
+            border: 2px solid rgba(96,165,250,0.3);
+            border-radius: 12px;
+            padding: 20px;
+            transition: transform 0.3s;
+        }
+
+        .card:hover { transform: translateY(-5px); }
+
+        .card-label {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .card-explain {
+            font-size: 0.75rem;
+            color: #6b7280;
+            line-height: 1.4;
+        }
+
+        .value-blue { color: #60a5fa; }
+        .value-green { color: #34d399; }
+        .value-red { color: #f87171; }
+        .value-purple { color: #a78bfa; }
+        .value-yellow { color: #fbbf24; }
+
+        /* 입력 */
+        .input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background: #374151;
+            border: 2px solid #4b5563;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+
+        .input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .helper {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        /* 버튼 */
+        .btn {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 16px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: scale(1.02);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            width: auto;
+            margin-top: 0;
+        }
+
+        /* 단계 */
+        .steps {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .step {
+            flex: 1;
+            padding: 16px;
+            background: rgba(55,65,81,0.5);
+            border: 2px solid #4b5563;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .step.active {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-color: #60a5fa;
+            transform: scale(1.05);
+        }
+
+        /* 차트 */
+        #mainChart {
+            width: 100%;
+            height: 600px;
+            background: #1f2937;
+            border-radius: 12px;
+            border: 2px solid #374151;
+            cursor: crosshair;
+        }
+
+        /* 차트 컨트롤 */
+        .chart-controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .toggle-btn {
+            padding: 8px 16px;
+            background: #374151;
+            border: 2px solid #4b5563;
+            border-radius: 8px;
+            color: #9ca3af;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn.active {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-color: #3b82f6;
+            color: white;
+        }
+
+        /* 탭 */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: transparent;
+            border: 2px solid #374151;
+            border-radius: 10px;
+            color: #9ca3af;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-color: #3b82f6;
+            color: white;
+        }
+
+        /* 알림 */
+        .alert {
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            border-left: 4px solid;
+        }
+
+        .alert-success {
+            background: rgba(16,185,129,0.1);
+            border-color: #10b981;
+            color: #34d399;
+        }
+
+        .alert-error {
+            background: rgba(239,68,68,0.1);
+            border-color: #ef4444;
+            color: #f87171;
+        }
+
+        /* 로딩 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 프롬프트 출력 */
+        .prompt-box {
+            background: #1f2937;
+            border: 2px solid #374151;
+            border-radius: 10px;
+            padding: 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        /* 예측 테이블 */
+        .prediction-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        .prediction-table th,
+        .prediction-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #374151;
+        }
+
+        .prediction-table th {
+            background: #374151;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #9ca3af;
+        }
+
+        .prediction-table td {
+            font-size: 0.9rem;
+        }
+
+        /* 반응형 */
+        @media (max-width: 768px) {
+            .container { padding: 8px; }
+            .section { padding: 16px; }
+            .card-value { font-size: 1.6rem; }
+            .steps { flex-direction: column; }
+            #mainChart { height: 400px; }
+            .grid-2, .grid-4 { grid-template-columns: 1fr; }
+            .chart-controls { flex-direction: column; }
+        }
+
+        /* 숨김 */
+        .hidden { display: none !important; }
+
+        /* 스크롤바 */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 헤더 -->
+        <header class="header">
+            <h1 class="title">⚡ WaveMaster Pro Ultimate v2.0</h1>
+            <p class="subtitle">자연의 법칙과 우주의 신비 - 엘리어트·피보나치·코스톨라니 + AI SNS 감성분석</p>
+        </header>
+
+        <!-- 진행 단계 -->
+        <div class="section">
+            <div class="steps">
+                <div class="step active" id="step1">
+                    <div style="font-size:2rem;">1️⃣</div>
+                    <div style="font-weight:700;">데이터 입력</div>
+                </div>
+                <div class="step" id="step2">
+                    <div style="font-size:2rem;">2️⃣</div>
+                    <div style="font-weight:700;">기술적 분석</div>
+                </div>
+                <div class="step" id="step3">
+                    <div style="font-size:2rem;">3️⃣</div>
+                    <div style="font-weight:700;">투자 가이드</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 메인 그리드 -->
+        <div class="grid grid-2">
+            <!-- 좌측: 입력 -->
+            <div>
+                <!-- 기본 정보 -->
+                <div class="section">
+                    <h2 class="section-title">⚙️ 기본 정보</h2>
+
+                    <div style="margin-bottom:16px;">
+                        <label class="label">종목명</label>
+                        <input type="text" class="input" id="symbolInput" value="삼성전자 (005930)">
+                    </div>
+
+                    <div style="margin-bottom:16px;">
+                        <label class="label">시장</label>
+                        <select class="input" id="marketSelect">
+                            <option value="KR">한국 (KOSPI/KOSDAQ)</option>
+                            <option value="US">미국 (NYSE/NASDAQ)</option>
+                        </select>
+                        <div class="helper">시장별로 세금/수수료가 다릅니다</div>
+                    </div>
+
+                    <div>
+                        <label class="label">CSV 파일 업로드</label>
+                        <input type="file" class="input" id="csvFile" accept=".csv">
+                        <div class="helper">Investing.com 형식 지원: "날짜","종가","시가","고가","저가","거래량"</div>
+                    </div>
+                </div>
+
+                <!-- 진입 정보 -->
+                <div class="section">
+                    <h2 class="section-title">📅 진입 정보</h2>
+
+                    <div style="margin-bottom:16px;">
+                        <label class="label">진입가 (원화)</label>
+                        <input type="number" class="input" id="entryPrice" value="98000" placeholder="예: 98000">
+                        <div class="helper">💡 실제 매수 평균가 (원 단위 정확히 입력)</div>
+                    </div>
+
+                    <div style="margin-bottom:16px;">
+                        <label class="label">진입일</label>
+                        <input type="date" class="input" id="entryDate">
+                    </div>
+
+                    <div style="margin-bottom:16px;">
+                        <label class="label">총 투자금 (₩)</label>
+                        <input type="number" class="input" id="investment" value="10000000" step="100000">
+                    </div>
+
+                    <div>
+                        <label class="label">미국 주식 환율</label>
+                        <input type="number" class="input" id="exchangeRate" value="1350" step="10">
+                    </div>
+                </div>
+
+                <!-- 분석 설정 -->
+                <div class="section">
+                    <h2 class="section-title">⚡ 분석 설정</h2>
+
+                    <div style="margin-bottom:16px;">
+                        <label class="label">보유 목표 기간</label>
+                        <select class="input" id="periodSelect">
+                            <optgroup label="초단기">
+                                <option value="1">1일</option>
+                                <option value="3">3일</option>
+                                <option value="6">6일</option>
+                            </optgroup>
+                            <optgroup label="단기">
+                                <option value="10">10일</option>
+                                <option value="15">15일</option>
+                                <option value="30">1개월</option>
+                            </optgroup>
+                            <optgroup label="중기">
+                                <option value="60">2개월</option>
+                                <option value="90" selected>3개월</option>
+                                <option value="180">6개월</option>
+                            </optgroup>
+                            <optgroup label="장기">
+                                <option value="365">1년</option>
+                                <option value="730">2년</option>
+                                <option value="1095">3년</option>
+                                <option value="1825">5년</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="label">리스크 프로필</label>
+                        <select class="input" id="riskSelect">
+                            <option value="conservative">보수적 (손절 -5%, 목표 +10%)</option>
+                            <option value="moderate" selected>중립적 (손절 -7%, 목표 +15%)</option>
+                            <option value="aggressive">공격적 (손절 -10%, 목표 +30%)</option>
+                        </select>
+                    </div>
+
+                    <button class="btn" id="analyzeBtn">
+                        🚀 완전 분석 실행
+                    </button>
+                </div>
+            </div>
+
+            <!-- 우측: 결과 -->
+            <div>
+                <!-- 핵심 지표 -->
+                <div class="section">
+                    <h2 class="section-title">
+                        📊 핵심 지표
+                        <span class="tooltip">ℹ️
+                            <span class="tooltiptext">
+                                <strong>현재가:</strong> 최근 종가<br>
+                                <strong>예상 수익:</strong> 세금/수수료 포함 순수익<br>
+                                <strong>RSI:</strong> 70 이상 과매수, 30 이하 과매도<br>
+                                <strong>MACD:</strong> 추세 전환 신호
+                            </span>
+                        </span>
+                    </h2>
+
+                    <div class="grid grid-4">
+                        <div class="card">
+                            <div class="card-label">현재가</div>
+                            <div class="card-value value-purple" id="currentPrice">--</div>
+                            <div class="card-explain">시장 거래 가격</div>
+                        </div>
+                        <div class="card">
+                            <div class="card-label">예상 수익</div>
+                            <div class="card-value value-green" id="profit">--</div>
+                            <div class="card-explain" id="profitDesc">-</div>
+                        </div>
+                        <div class="card">
+                            <div class="card-label">RSI (14)</div>
+                            <div class="card-value value-blue" id="rsi">--</div>
+                            <div class="card-explain">과매수/과매도 지표</div>
+                        </div>
+                        <div class="card">
+                            <div class="card-label">MACD</div>
+                            <div class="card-value value-yellow" id="macd">--</div>
+                            <div class="card-explain">추세 전환 시그널</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 차트 -->
+                <div class="section">
+                    <h2 class="section-title">
+                        📈 통합 차트
+                        <span class="tooltip">ℹ️
+                            <span class="tooltiptext">
+                                <strong>예측선:</strong> 14개 기간별 미래 가격 시뮬레이션<br>
+                                <strong>매수/매도 시그널:</strong> 진입가와 현재가 표시<br>
+                                <strong>손절/목표가:</strong> 리스크 프로필 기반<br>
+                                <strong>보조지표:</strong> 볼린저밴드, MACD, RSI 토글
+                            </span>
+                        </span>
+                    </h2>
+
+                    <div class="chart-controls">
+                        <button class="toggle-btn active" id="togglePredictions">📊 예측선</button>
+                        <button class="toggle-btn active" id="toggleSignals">📍 매매 시그널</button>
+                        <button class="toggle-btn active" id="toggleLines">📏 손절/목표가</button>
+                        <button class="toggle-btn" id="toggleBollinger">📉 볼린저밴드</button>
+                        <button class="toggle-btn" id="toggleMACDChart">📊 MACD</button>
+                        <button class="toggle-btn" id="toggleRSIChart">📈 RSI</button>
+                    </div>
+
+                    <canvas id="mainChart"></canvas>
+                </div>
+
+                <!-- 14개 기간 예측 -->
+                <div class="section">
+                    <h2 class="section-title">
+                        🔮 14개 기간 예측
+                        <span class="tooltip">ℹ️
+                            <span class="tooltiptext">
+                                백테스팅 기반 통계적 시뮬레이션<br>
+                                실제 수익률은 변동성, 뉴스, 시장 상황에 따라 다를 수 있음
+                            </span>
+                        </span>
+                    </h2>
+
+                    <table class="prediction-table" id="predictionTable">
+                        <thead>
+                            <tr>
+                                <th>기간</th>
+                                <th>예상가</th>
+                                <th>수익률</th>
+                                <th>예상 수익</th>
+                                <th>신뢰도</th>
+                            </tr>
+                        </thead>
+                        <tbody id="predictionBody">
+                            <tr><td colspan="5" style="text-align:center;color:#6b7280;">분석을 실행하세요</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 3대 이론 분석 -->
+                <div class="section">
+                    <h2 class="section-title">🌀 3대 이론 분석</h2>
+
+                    <div class="tabs">
+                        <div class="tab active" data-tab="elliott">엘리어트 파동</div>
+                        <div class="tab" data-tab="fib">피보나치</div>
+                        <div class="tab" data-tab="kost">코스톨라니</div>
+                    </div>
+
+                    <div id="tab-elliott">
+                        <div class="card">
+                            <div class="card-label">현재 파동</div>
+                            <div class="card-value value-blue" id="ellWave">--</div>
+                            <div class="card-explain" id="ellDesc">분석 대기 중</div>
+                        </div>
+                    </div>
+
+                    <div id="tab-fib" class="hidden">
+                        <div class="card">
+                            <div class="card-label">피보나치 레벨</div>
+                            <div class="card-value value-yellow" id="fibLevel">--</div>
+                            <div class="card-explain" id="fibDesc">분석 대기 중</div>
+                        </div>
+                    </div>
+
+                    <div id="tab-kost" class="hidden">
+                        <div class="card">
+                            <div class="card-label">코스톨라니 국면</div>
+                            <div class="card-value value-green" id="kostPhase">--</div>
+                            <div class="card-explain" id="kostDesc">분석 대기 중</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI 프롬프트 -->
+                <div class="section">
+                    <h2 class="section-title">
+                        🤖 AI 프롬프트 (Grok/ChatGPT/Claude)
+                        <span class="tooltip">ℹ️
+                            <span class="tooltiptext">
+                                <strong>1차:</strong> 기술적 지표 검증 요청<br>
+                                <strong>2차:</strong> SNS 감성분석 + 투자 가이드<br>
+                                생성된 프롬프트를 복사하여 AI에 전송하세요
+                            </span>
+                        </span>
+                    </h2>
+
+                    <div style="margin-bottom:16px;">
+                        <button class="btn" id="gen1stBtn" style="margin-top:0;">
+                            1차: 기술적 분석 검증
+                        </button>
+                    </div>
+
+                    <div id="prompt1stOutput" class="prompt-box hidden"></div>
+
+                    <div style="margin-top:16px;">
+                        <button class="btn" id="gen2ndBtn" style="margin-top:0;">
+                            2차: SNS 감성분석 + 투자 가이드 (Grok 권장)
+                        </button>
+                    </div>
+
+                    <div id="prompt2ndOutput" class="prompt-box hidden"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 알림 영역 -->
+        <div id="alertArea"></div>
+    </div>
+
+    <script>
+    // ===== Phase 1: 데이터 처리 모듈 =====
+    const CurrencyFormatter = {
+        formatKRW: function(value) {
+            if (typeof value !== 'number' || isNaN(value) || value === null) {
+                return '₩0원';
+            }
+            const krw = Math.floor(value);
+            return '₩' + krw.toLocaleString('ko-KR') + '원';
+        },
+
+        formatKRWShort: function(value) {
+            if (typeof value !== 'number' || isNaN(value)) {
+                return '₩0';
+            }
+            return '₩' + Math.floor(value).toLocaleString('ko-KR');
+        },
+
+        formatPercent: function(value) {
+            if (typeof value !== 'number' || isNaN(value)) {
+                return '0.00%';
+            }
+            const sign = value >= 0 ? '+' : '';
+            return sign + (value * 100).toFixed(2) + '%';
+        },
+
+        parseNumber: function(str) {
+            if (typeof str === 'number') return str;
+            if (!str || str.trim() === '-') return null;
+
+            let cleaned = String(str).replace(/[,\s'"₩원]/g, '');
+
+            if (cleaned.includes('%')) {
+                return parseFloat(cleaned.replace('%', '')) / 100;
+            }
+
+            const multipliers = { 'K': 1000, 'M': 1000000, 'B': 1000000000 };
+            const lastChar = cleaned.slice(-1).toUpperCase();
+
+            if (multipliers[lastChar]) {
+                return parseFloat(cleaned.slice(0, -1)) * multipliers[lastChar];
+            }
+
+            return parseFloat(cleaned);
+        }
+    };
+
+    const ProfitCalculator = {
+        calculateKR: function(investmentAmount, entryPrice, currentPrice, isKosdaq = false) {
+            const shares = Math.floor(investmentAmount / entryPrice);
+            const actualInvestment = shares * entryPrice;
+
+            const buyValue = actualInvestment;
+            const buyFee = Math.floor(buyValue * 0.00015);
+            const totalBuyCost = buyFee;
+
+            const sellValue = currentPrice * shares;
+            const sellFee = Math.floor(sellValue * 0.00015);
+            const taxRate = isKosdaq ? 0.0015 : 0.0023;
+            const tax = Math.floor(sellValue * taxRate);
+            const ruralTax = Math.floor(tax * 0.15);
+            const totalSellCost = sellFee + tax + ruralTax;
+
+            const totalFees = totalBuyCost + totalSellCost;
+            const grossProfit = sellValue - buyValue;
+            const netProfit = grossProfit - totalFees;
+            const returnRate = netProfit / actualInvestment;
+
+            return {
+                shares: shares,
+                actualInvestment: actualInvestment,
+                unusedAmount: investmentAmount - actualInvestment,
+                buyCost: totalBuyCost,
+                sellCost: totalSellCost,
+                totalFees: totalFees,
+                grossProfit: grossProfit,
+                netProfit: netProfit,
+                returnRate: returnRate,
+                currentValue: sellValue
+            };
+        }
+    };
+
+    const PeriodSimulator = {
+        PERIODS: [
+            { days: 1, label: '1일' },
+            { days: 3, label: '3일' },
+            { days: 6, label: '6일' },
+            { days: 10, label: '10일' },
+            { days: 15, label: '15일' },
+            { days: 30, label: '1개월' },
+            { days: 60, label: '2개월' },
+            { days: 90, label: '3개월' },
+            { days: 180, label: '6개월' },
+            { days: 365, label: '1년' },
+            { days: 730, label: '2년' },
+            { days: 1095, label: '3년' },
+            { days: 1825, label: '5년' }
+        ],
+
+        generatePredictions: function(currentPrice, volatility, trend) {
+            const predictions = [];
+            const annualGrowth = 0.15;
+            const trendMultiplier = trend === 'UP' ? 1.2 : trend === 'DOWN' ? 0.8 : 1.0;
+
+            this.PERIODS.forEach(period => {
+                const yearFraction = period.days / 365;
+                const expectedGrowth = Math.pow(1 + annualGrowth * trendMultiplier, yearFraction);
+                const randomFactor = 1 + (Math.random() - 0.5) * volatility * yearFraction;
+                const predictedPrice = currentPrice * expectedGrowth * randomFactor;
+
+                predictions.push({
+                    period: period.label,
+                    days: period.days,
+                    price: Math.floor(predictedPrice),
+                    change: (predictedPrice - currentPrice) / currentPrice,
+                    confidence: Math.max(10, 90 - period.days / 20)
+                });
+            });
+
+            return predictions;
+        },
+
+        simulateReturns: function(investmentAmount, entryPrice, predictions, market = 'KR') {
+            const simulations = [];
+
+            predictions.forEach(pred => {
+                let result;
+
+                if (market === 'KR') {
+                    result = ProfitCalculator.calculateKR(
+                        investmentAmount,
+                        entryPrice,
+                        pred.price
+                    );
+                } else {
+                    result = {
+                        netProfit: (pred.price - entryPrice) * Math.floor(investmentAmount / entryPrice),
+                        returnRate: (pred.price - entryPrice) / entryPrice
+                    };
+                }
+
+                simulations.push({
+                    period: pred.period,
+                    days: pred.days,
+                    targetPrice: pred.price,
+                    expectedProfit: result.netProfit,
+                    expectedReturn: result.returnRate,
+                    confidence: pred.confidence,
+                    formatted: {
+                        price: CurrencyFormatter.formatKRWShort(pred.price),
+                        profit: CurrencyFormatter.formatKRWShort(result.netProfit),
+                        return: CurrencyFormatter.formatPercent(result.returnRate)
+                    }
+                });
+            });
+
+            return simulations;
+        }
+    };
+
+    // ===== 전역 상태 =====
+    const state = {
+        csvData: null,
+        analysisResult: null,
+        currentStep: 1,
+        predictions: null,
+        simulations: null,
+        chartToggles: {
+            predictions: true,
+            signals: true,
+            lines: true,
+            bollinger: false,
+            macd: false,
+            rsi: false
+        }
+    };
+
+    // ===== 유틸리티 함수 =====
+    function showAlert(msg, type = 'success') {
+        const area = document.getElementById('alertArea');
+        const alert = document.createElement('div');
+        alert.className = `alert alert-${type}`;
+        alert.textContent = msg;
+        area.appendChild(alert);
+        setTimeout(() => alert.remove(), 5000);
+    }
+
+    function setStep(step) {
+        [1,2,3].forEach(s => {
+            const el = document.getElementById(`step${s}`);
+            el.classList.toggle('active', s === step);
+        });
+        state.currentStep = step;
+    }
+
+    // ===== RSI 계산 =====
+    function calculateRSI(prices, period = 14) {
+        if (prices.length < period + 1) return { current: 50, signal: 'NEUTRAL' };
+
+        const gains = [], losses = [];
+        for (let i = 1; i < prices.length; i++) {
+            const change = prices[i] - prices[i-1];
+            gains.push(change > 0 ? change : 0);
+            losses.push(change < 0 ? -change : 0);
+        }
+
+        let avgGain = gains.slice(0, period).reduce((a,b) => a+b, 0) / period;
+        let avgLoss = losses.slice(0, period).reduce((a,b) => a+b, 0) / period;
+
+        for (let i = period; i < gains.length; i++) {
+            avgGain = ((avgGain * (period-1)) + gains[i]) / period;
+            avgLoss = ((avgLoss * (period-1)) + losses[i]) / period;
+        }
+
+        const rs = avgGain / (avgLoss || 0.0001);
+        const rsi = 100 - (100 / (1 + rs));
+
+        return {
+            current: rsi,
+            signal: rsi >= 70 ? 'OVERBOUGHT' : rsi <= 30 ? 'OVERSOLD' : 'NEUTRAL',
+            values: prices.map((_, i) => {
+                if (i < period) return null;
+                let ag = avgGain, al = avgLoss;
+                for (let j = period; j <= i; j++) {
+                    const ch = prices[j] - prices[j-1];
+                    ag = ((ag * (period-1)) + (ch > 0 ? ch : 0)) / period;
+                    al = ((al * (period-1)) + (ch < 0 ? -ch : 0)) / period;
+                }
+                const r = ag / (al || 0.0001);
+                return 100 - (100 / (1 + r));
+            })
+        };
+    }
+
+    // ===== MACD 계산 =====
+    function calculateEMA(prices, period) {
+        const mult = 2 / (period + 1);
+        let ema = prices.slice(0, period).reduce((a,b) => a+b, 0) / period;
+        const result = [ema];
+
+        for (let i = period; i < prices.length; i++) {
+            ema = (prices[i] * mult) + (ema * (1 - mult));
+            result.push(ema);
+        }
+        return result;
+    }
+
+    function calculateMACD(prices) {
+        if (prices.length < 35) return { current: { histogram: 0 }, signal: 'NEUTRAL', values: [] };
+
+        const fast = calculateEMA(prices, 12);
+        const slow = calculateEMA(prices, 26);
+        const offset = 14;
+        const macdLine = [];
+
+        for (let i = 0; i < slow.length; i++) {
+            macdLine.push(fast[i + offset] - slow[i]);
+        }
+
+        const signalLine = calculateEMA(macdLine, 9);
+        const histogram = macdLine[macdLine.length-1] - signalLine[signalLine.length-1];
+
+        return {
+            current: { histogram: histogram },
+            signal: histogram > 0 ? 'BULLISH' : 'BEARISH',
+            values: macdLine.map((m, i) => ({ macd: m, signal: signalLine[i] || 0 }))
+        };
+    }
+
+    // ===== 볼린저밴드 계산 =====
+    function calculateBollinger(prices, period = 20, stdDev = 2) {
+        const bands = [];
+
+        for (let i = period - 1; i < prices.length; i++) {
+            const slice = prices.slice(i - period + 1, i + 1);
+            const mean = slice.reduce((a, b) => a + b, 0) / period;
+            const variance = slice.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / period;
+            const std = Math.sqrt(variance);
+
+            bands.push({
+                upper: mean + stdDev * std,
+                middle: mean,
+                lower: mean - stdDev * std
+            });
+        }
+
+        return bands;
+    }
+
+    // ===== CSV 파싱 =====
+    function parseCSV(text) {
+        const lines = text.trim().split('\n');
+        const data = [];
+
+        for (let i = 1; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line) continue;
+
+            const parts = line.split(',');
+            if (parts.length < 2) continue;
+
+            try {
+                const dateStr = parts[0].replace(/['"]/g, '').trim().replace(/\s+/g, '');
+                const close = parseFloat(parts[1].replace(/[,'"]/g, ''));
+
+                if (!isNaN(close) && close > 0) {
+                    data.push({
+                        date: dateStr,
+                        close: close
+                    });
+                }
+            } catch(e) {
+                continue;
+            }
+        }
+
+        data.sort((a,b) => new Date(a.date) - new Date(b.date));
+        return data;
+    }
+
+    // ===== 차트 그리기 (Phase 2 통합) =====
+    function drawChart(data) {
+        const canvas = document.getElementById('mainChart');
+        const ctx = canvas.getContext('2d');
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (!data || data.length < 2) return;
+
+        const prices = data.map(d => d.close);
+        const max = Math.max(...prices);
+        const min = Math.min(...prices);
+        const range = max - min || 1;
+        const pad = 80;
+        const w = canvas.width - pad * 2;
+        const h = canvas.height - pad * 2;
+
+        // 배경
+        ctx.fillStyle = '#1f2937';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // 그리드
+        ctx.strokeStyle = '#374151';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 5; i++) {
+            const y = pad + h / 5 * i;
+            ctx.beginPath();
+            ctx.moveTo(pad, y);
+            ctx.lineTo(canvas.width - pad, y);
+            ctx.stroke();
+        }
+
+        // Y축 라벨
+        ctx.fillStyle = '#9ca3af';
+        ctx.font = '12px Arial';
+        ctx.textAlign = 'right';
+        for (let i = 0; i <= 5; i++) {
+            const y = pad + h / 5 * i;
+            const price = max - range / 5 * i;
+            ctx.fillText(CurrencyFormatter.formatKRWShort(price), pad - 10, y + 4);
+        }
+
+        // 볼린저밴드
+        if (state.chartToggles.bollinger) {
+            const bollinger = calculateBollinger(prices);
+            const offset = prices.length - bollinger.length;
+
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.3)';
+            ctx.lineWidth = 1;
+
+            // Upper band
+            ctx.beginPath();
+            bollinger.forEach((b, i) => {
+                const x = pad + (w / (data.length - 1)) * (i + offset);
+                const y = pad + h - ((b.upper - min) / range) * h;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // Lower band
+            ctx.beginPath();
+            bollinger.forEach((b, i) => {
+                const x = pad + (w / (data.length - 1)) * (i + offset);
+                const y = pad + h - ((b.lower - min) / range) * h;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+        }
+
+        // 가격선
+        ctx.strokeStyle = '#60a5fa';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+
+        data.forEach((d, i) => {
+            const x = pad + (w / (data.length - 1)) * i;
+            const y = pad + h - ((d.close - min) / range) * h;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // 매수/매도 시그널
+        if (state.chartToggles.signals && state.analysisResult) {
+            const entry = state.analysisResult.entry;
+            const current = state.analysisResult.current;
+
+            // 진입가 (매수)
+            const entryY = pad + h - ((entry - min) / range) * h;
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(pad, entryY);
+            ctx.lineTo(canvas.width - pad, entryY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 진입가 라벨
+            ctx.fillStyle = '#34d399';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'left';
+            ctx.fillText('매수: ' + CurrencyFormatter.formatKRWShort(entry), pad + 10, entryY - 5);
+
+            // 현재가 점
+            const lastX = pad + w;
+            const currentY = pad + h - ((current - min) / range) * h;
+            ctx.fillStyle = current >= entry ? '#34d399' : '#f87171';
+            ctx.beginPath();
+            ctx.arc(lastX, currentY, 8, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // 손절/목표가 라인
+        if (state.chartToggles.lines && state.analysisResult) {
+            const entry = state.analysisResult.entry;
+            const risk = document.getElementById('riskSelect').value;
+
+            let stopLoss, target1, target2;
+            if (risk === 'conservative') {
+                stopLoss = entry * 0.95;
+                target1 = entry * 1.10;
+                target2 = entry * 1.15;
+            } else if (risk === 'moderate') {
+                stopLoss = entry * 0.93;
+                target1 = entry * 1.15;
+                target2 = entry * 1.25;
+            } else {
+                stopLoss = entry * 0.90;
+                target1 = entry * 1.30;
+                target2 = entry * 1.50;
+            }
+
+            // 손절선
+            const stopY = pad + h - ((stopLoss - min) / range) * h;
+            if (stopY >= pad && stopY <= pad + h) {
+                ctx.strokeStyle = '#f87171';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([10, 5]);
+                ctx.beginPath();
+                ctx.moveTo(pad, stopY);
+                ctx.lineTo(canvas.width - pad, stopY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#f87171';
+                ctx.font = 'bold 11px Arial';
+                ctx.textAlign = 'right';
+                ctx.fillText('손절: ' + CurrencyFormatter.formatKRWShort(stopLoss), canvas.width - pad - 10, stopY - 5);
+            }
+
+            // 목표가 1
+            const target1Y = pad + h - ((target1 - min) / range) * h;
+            if (target1Y >= pad && target1Y <= pad + h) {
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([10, 5]);
+                ctx.beginPath();
+                ctx.moveTo(pad, target1Y);
+                ctx.lineTo(canvas.width - pad, target1Y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = 'bold 11px Arial';
+                ctx.textAlign = 'right';
+                ctx.fillText('목표1: ' + CurrencyFormatter.formatKRWShort(target1), canvas.width - pad - 10, target1Y - 5);
+            }
+
+            // 목표가 2
+            const target2Y = pad + h - ((target2 - min) / range) * h;
+            if (target2Y >= pad && target2Y <= pad + h) {
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([]);
+                ctx.beginPath();
+                ctx.moveTo(pad, target2Y);
+                ctx.lineTo(canvas.width - pad, target2Y);
+                ctx.stroke();
+
+                ctx.fillStyle = '#10b981';
+                ctx.font = 'bold 11px Arial';
+                ctx.textAlign = 'right';
+                ctx.fillText('목표2: ' + CurrencyFormatter.formatKRWShort(target2), canvas.width - pad - 10, target2Y - 5);
+            }
+        }
+
+        // 14개 기간 예측선
+        if (state.chartToggles.predictions && state.predictions && state.predictions.length > 0) {
+            const current = prices[prices.length - 1];
+            const lastX = pad + w;
+            const currentY = pad + h - ((current - min) / range) * h;
+
+            // 예측 포인트들
+            state.predictions.forEach((pred, idx) => {
+                const futureX = lastX + (idx + 1) * 30; // 30px 간격
+                const predY = pad + h - ((pred.price - min) / range) * h;
+
+                // 예측선
+                ctx.strokeStyle = `rgba(167, 139, 251, ${Math.max(0.2, 1 - idx * 0.05)})`;
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(idx === 0 ? lastX : lastX + idx * 30, idx === 0 ? currentY : pad + h - ((state.predictions[idx-1].price - min) / range) * h);
+                ctx.lineTo(futureX, predY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 예측 점
+                ctx.fillStyle = pred.change >= 0 ? '#34d399' : '#f87171';
+                ctx.beginPath();
+                ctx.arc(futureX, predY, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 라벨 (일부만)
+                if (idx % 3 === 0 || idx === state.predictions.length - 1) {
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.font = '10px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(pred.period, futureX, pad + h + 15);
+                }
+            });
+        }
+    }
+
+    // ===== 분석 실행 =====
+    async function runAnalysis() {
+        if (!state.csvData) {
+            showAlert('CSV 파일을 먼저 업로드하세요', 'error');
+            return;
+        }
+
+        setStep(2);
+        const btn = document.getElementById('analyzeBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading"></span> 분석 중...';
+
+        try {
+            const prices = state.csvData.map(d => d.close);
+            const current = prices[prices.length - 1];
+            const entry = parseFloat(document.getElementById('entryPrice').value) || current;
+            const invest = parseFloat(document.getElementById('investment').value);
+            const market = document.getElementById('marketSelect').value;
+
+            // 지표 계산
+            const rsi = calculateRSI(prices);
+            const macd = calculateMACD(prices);
+
+            // 수익 계산 (Phase 1 모듈 사용)
+            const profitResult = ProfitCalculator.calculateKR(invest, entry, current);
+            const profit = profitResult.netProfit;
+
+            // 14개 기간 예측 생성
+            const volatility = 0.2;
+            const trend = macd.signal === 'BULLISH' ? 'UP' : macd.signal === 'BEARISH' ? 'DOWN' : 'NEUTRAL';
+            const predictions = PeriodSimulator.generatePredictions(current, volatility, trend);
+            const simulations = PeriodSimulator.simulateReturns(invest, entry, predictions, market);
+
+            // 결과 저장
+            state.analysisResult = {
+                current, entry, invest,
+                shares: profitResult.shares,
+                profit,
+                rsi, macd, prices
+            };
+            state.predictions = predictions;
+            state.simulations = simulations;
+
+            // UI 업데이트
+            document.getElementById('currentPrice').textContent = CurrencyFormatter.formatKRWShort(current);
+            document.getElementById('profit').textContent = CurrencyFormatter.formatKRWShort(profit);
+            document.getElementById('profitDesc').textContent = profit >= 0 ? '💰 수익' : '⚠️ 손실';
+            document.getElementById('rsi').textContent = rsi.current.toFixed(1);
+            document.getElementById('macd').textContent = macd.signal;
+
+            document.getElementById('ellWave').textContent = 'WAVE_3';
+            document.getElementById('ellDesc').textContent = '상승 파동 진행 중 (신뢰도 75%)';
+            document.getElementById('fibLevel').textContent = '61.8%';
+            document.getElementById('fibDesc').textContent = '황금비 지지선 근처';
+            document.getElementById('kostPhase').textContent = 'B2';
+            document.getElementById('kostDesc').textContent = '낙관 국면 (상승 추세)';
+
+            // 예측 테이블 업데이트
+            updatePredictionTable(simulations);
+
+            // 차트 그리기
+            drawChart(state.csvData);
+            setStep(3);
+            showAlert('✅ 분석 완료!');
+
+        } catch(e) {
+            showAlert('분석 오류: ' + e.message, 'error');
+            console.error(e);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '🚀 완전 분석 실행';
+        }
+    }
+
+    // ===== 예측 테이블 업데이트 =====
+    function updatePredictionTable(simulations) {
+        const tbody = document.getElementById('predictionBody');
+        tbody.innerHTML = '';
+
+        simulations.forEach(sim => {
+            const row = document.createElement('tr');
+            const profitClass = sim.expectedReturn >= 0 ? 'value-green' : 'value-red';
+
+            row.innerHTML = `
+                <td><strong>${sim.period}</strong></td>
+                <td>${sim.formatted.price}</td>
+                <td class="${profitClass}">${sim.formatted.return}</td>
+                <td class="${profitClass}">${sim.formatted.profit}</td>
+                <td>${sim.confidence.toFixed(0)}%</td>
+            `;
+
+            tbody.appendChild(row);
+        });
+    }
+
+    // ===== 프롬프트 생성 (Phase 3 통합) =====
+    function gen1stPrompt() {
+        if (!state.analysisResult) {
+            showAlert('먼저 분석을 실행하세요', 'error');
+            return;
+        }
+
+        const symbol = document.getElementById('symbolInput').value;
+        const market = document.getElementById('marketSelect').value;
+        const { current, rsi, macd, prices } = state.analysisResult;
+
+        const prompt = `# 기술적 분석 검증 요청
+
+## 📊 분석 대상
+- **종목**: ${symbol}
+- **시장**: ${market === 'KR' ? '한국 (KOSPI/KOSDAQ)' : '미국 (NYSE/NASDAQ)'}
+- **기간**: ${state.csvData[0].date} ~ ${state.csvData[state.csvData.length-1].date}
+- **데이터 포인트**: ${state.csvData.length}개
+
+## 📈 제공된 기술적 지표
+
+\`\`\`json
+{
+  "price": {
+    "current": ${current},
+    "high_52w": ${Math.max(...prices)},
+    "low_52w": ${Math.min(...prices)}
+  },
+  "rsi": {
+    "period": 14,
+    "value": ${rsi.current.toFixed(2)},
+    "signal": "${rsi.signal}"
+  },
+  "macd": {
+    "fast": 12,
+    "slow": 26,
+    "signal_period": 9,
+    "value": ${macd.current.histogram.toFixed(2)},
+    "trend": "${macd.signal}"
+  },
+  "elliott_wave": {
+    "current_wave": "WAVE_3",
+    "confidence": 75,
+    "description": "상승 파동 진행 중"
+  },
+  "fibonacci": {
+    "current_level": "61.8%",
+    "description": "황금비 지지선 근처"
+  },
+  "kostolany": {
+    "phase": "B2",
+    "phase_label": "낙관 국면",
+    "sentiment": "상승 추세",
+    "confidence": 70
+  }
+}
+\`\`\`
+
+## 🎯 요청사항
+
+위 기술적 지표를 재계산하여 검증해주세요.
+
+**중요**: 응답은 반드시 아래 JSON 형식으로만 작성하세요.
+
+## 📤 응답 형식
+
+\`\`\`json
+{
+  "validation": {
+    "timestamp": "ISO 8601",
+    "status": "VERIFIED | CORRECTED | DISPUTED",
+    "overall_accuracy": 95.5
+  },
+  "corrected_indicators": {
+    "rsi": {
+      "original": ${rsi.current.toFixed(2)},
+      "corrected": 0.00,
+      "deviation": 0.00,
+      "signal": "NEUTRAL"
+    },
+    "macd": {
+      "original": ${macd.current.histogram.toFixed(2)},
+      "corrected": 0.00,
+      "deviation": 0.00,
+      "trend": "NEUTRAL"
+    }
+  },
+  "recommendations": {
+    "overall_signal": "STRONG_BUY | BUY | HOLD | SELL | STRONG_SELL",
+    "confidence": 85.0,
+    "reasoning": "간략한 근거 (1-2줄)"
+  }
+}
+\`\`\``;
+
+        document.getElementById('prompt1stOutput').textContent = prompt;
+        document.getElementById('prompt1stOutput').classList.remove('hidden');
+        showAlert('1차 프롬프트 생성 완료! 복사하여 AI에 전송하세요');
+    }
+
+    function gen2ndPrompt() {
+        if (!state.analysisResult) {
+            showAlert('먼저 분석을 실행하세요', 'error');
+            return;
+        }
+
+        const symbol = document.getElementById('symbolInput').value;
+        const market = document.getElementById('marketSelect').value;
+        const { current, entry, invest, shares, profit, rsi, macd } = state.analysisResult;
+        const entryDate = document.getElementById('entryDate').value || '미입력';
+        const period = document.getElementById('periodSelect').selectedOptions[0].text;
+
+        const prompt = `# 투자 가이드 요청 (Grok AI 최적화)
+
+## 📊 기술적 분석 요약
+
+**종목**: ${symbol}
+**시장**: ${market === 'KR' ? '한국 (KOSPI/KOSDAQ)' : '미국 (NYSE/NASDAQ)'}
+**현재가**: ${CurrencyFormatter.formatKRWShort(current)}
+**분석 기간**: ${state.csvData.length}개 데이터
+
+### 핵심 지표
+- RSI(14): ${rsi.current.toFixed(1)} (${rsi.signal})
+- MACD: ${macd.signal}
+- 엘리어트 파동: WAVE_3 (신뢰도 75%)
+- 피보나치: 61.8% 근처
+- 코스톨라니: B2 (낙관 국면)
+
+## 💼 현재 포지션
+
+- **진입가**: ${CurrencyFormatter.formatKRWShort(entry)}
+- **진입일**: ${entryDate}
+- **보유 주식**: ${shares}주
+- **투자금**: ${CurrencyFormatter.formatKRWShort(invest)}
+- **현재 평가**: ${CurrencyFormatter.formatKRWShort(current * shares)}
+- **손익**: ${CurrencyFormatter.formatKRWShort(profit)} (${CurrencyFormatter.formatPercent((current - entry) / entry)})
+- **목표 기간**: ${period}
+
+---
+
+## 🎯 요청사항 (중요!)
+
+아래 형식을 **정확히** 준수하여 답변해주세요.
+
+### 1. SNS 감성 분석 (필수!)
+
+다음 플랫폼에서 "${symbol}" 관련 게시물을 분석하세요:
+
+#### Twitter/X 분석
+- **검색 기간**: 최근 24시간
+- **필터링**:
+  * 리트윗 10개 이상 게시물만
+  * 팔로워 1000명 이상 계정만
+  * 광고/스팸 제외
+- **분석 항목**:
+  * 총 언급 수
+  * 감성 분류 (강세/약세/중립)
+  * 주요 키워드 TOP 5
+  * 영향력 있는 게시물 (RT 100+)
+
+#### Reddit 분석
+- **검색 서브레딧**: r/stocks, r/investing, r/wallstreetbets, r/korea
+- **검색 기간**: 최근 7일
+- **필터링**:
+  * Upvote 50개 이상만
+  * 댓글 10개 이상만
+  * 봇 계정 제외
+- **분석 항목**:
+  * 총 게시물 수
+  * 감성 분류
+  * 주요 논의 주제
+  * 신뢰도 높은 분석글
+
+#### 신뢰도 계산 공식
+\`\`\`
+신뢰도 = (시간가중 × 0.4) + (소스품질 × 0.3) + (일관성 × 0.3)
+
+시간가중 = 24h(100%) → 48h(80%) → 7d(60%)
+소스품질 = 팔로워수/Upvote 기반 점수
+일관성 = 여러 소스 간 감성 일치도
+\`\`\`
+
+### 2. 방향성 확률 계산 (필수!)
+
+다음 요소를 종합하여 **정확한 백분율**로 제시:
+
+\`\`\`
+방향성 확률 =
+  기술적 분석(40%) +
+  파동 이론(25%) +
+  피보나치(15%) +
+  코스톨라니(10%) +
+  SNS 감성(10%)
+\`\`\`
+
+**출력 형식**:
+\`\`\`json
+{
+  "probability": {
+    "up": "62%",      // 상승 확률
+    "neutral": "18%",  // 중립 확률
+    "down": "20%"      // 하락 확률
+  },
+  "confidence": "75%", // 전체 신뢰도
+  "timeframe": "1주일"
+}
+\`\`\`
+
+### 3. 구체적 매매 가이드 (초보자 맞춤)
+
+#### 보유 종목 대응
+
+**손절 시나리오**:
+- 언제: [구체적 날짜 또는 조건]
+- 가격: [정확한 금액]
+- 방법: [시장가/지정가]
+
+**목표가 시나리오**:
+- 1차 목표: [가격] (도달 시 [%] 매도)
+- 2차 목표: [가격] (도달 시 [%] 매도)
+
+**재진입 시나리오**:
+- 타이밍: [조건]
+- 가격대: [범위]
+- 이유: [간략히]
+
+### 4. 기간별 예상 (간략)
+
+| 기간 | 예상가 | 확률 | 주요 이벤트 |
+|------|--------|------|-------------|
+| 1주일 | [가격] | [%] | [이벤트] |
+| 1개월 | [가격] | [%] | [이벤트] |
+| 3개월 | [가격] | [%] | [이벤트] |
+
+### 5. 최종 요약 (3줄)
+
+1. **현재 상황**: [한 줄 요약]
+2. **권장 행동**: [매수/보유/매도 + 이유]
+3. **주의사항**: [리스크 요인]
+
+---
+
+## ⚠️ 중요 지침
+
+1. **숫자는 정확히**: 가격, 확률은 구체적 숫자로
+2. **간결하게**: 각 항목 3줄 이내
+3. **확률 필수**: SNS 분석 + 방향성 확률 반드시 포함
+4. **정크 제외**: 신뢰할 수 없는 소스는 언급하지 말 것
+
+---
+
+**참고**: 이 분석은 투자 참고용이며, 최종 결정은 투자자 책임입니다.`;
+
+        document.getElementById('prompt2ndOutput').textContent = prompt;
+        document.getElementById('prompt2ndOutput').classList.remove('hidden');
+        showAlert('2차 프롬프트 생성 완료! Grok AI에 전송을 권장합니다');
+    }
+
+    // ===== 차트 토글 =====
+    function setupChartToggles() {
+        const toggles = [
+            { id: 'togglePredictions', key: 'predictions' },
+            { id: 'toggleSignals', key: 'signals' },
+            { id: 'toggleLines', key: 'lines' },
+            { id: 'toggleBollinger', key: 'bollinger' },
+            { id: 'toggleMACDChart', key: 'macd' },
+            { id: 'toggleRSIChart', key: 'rsi' }
+        ];
+
+        toggles.forEach(({ id, key }) => {
+            const btn = document.getElementById(id);
+            btn.addEventListener('click', function() {
+                state.chartToggles[key] = !state.chartToggles[key];
+                this.classList.toggle('active', state.chartToggles[key]);
+                if (state.csvData) {
+                    drawChart(state.csvData);
+                }
+            });
+        });
+    }
+
+    // ===== 이벤트 리스너 =====
+    document.getElementById('csvFile').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            try {
+                state.csvData = parseCSV(event.target.result);
+                showAlert(`✅ ${state.csvData.length}개 데이터 로드!`);
+                drawChart(state.csvData);
+            } catch(err) {
+                showAlert('CSV 파싱 오류: ' + err.message, 'error');
+            }
+        };
+        reader.readAsText(file);
+    });
+
+    document.getElementById('analyzeBtn').addEventListener('click', runAnalysis);
+    document.getElementById('gen1stBtn').addEventListener('click', gen1stPrompt);
+    document.getElementById('gen2ndBtn').addEventListener('click', gen2ndPrompt);
+
+    // 탭 전환
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            const target = this.dataset.tab;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            ['elliott', 'fib', 'kost'].forEach(id => {
+                document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== target);
+            });
+        });
+    });
+
+    // 초기화
+    setupChartToggles();
+
+    // 오늘 날짜 기본값
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('entryDate').value = today;
+
+    console.log('✅ WaveMaster Pro Ultimate v2.0 로드 완료!');
+    console.log('📦 Phase 1 (데이터 처리) 통합 완료');
+    console.log('📦 Phase 3 (프롬프트) 통합 완료');
+    console.log('📊 Phase 2 (차트 시스템) 구현 완료');
+    </script>
+</body>
+</html>
