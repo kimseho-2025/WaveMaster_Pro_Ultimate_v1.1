@@ -525,7 +525,100 @@
     const state = {
         csvData: null,
         analysisResult: null,
-        currentStep: 1
+        currentStep: 1,
+        lastActivityTime: Date.now(),
+        taskInProgress: false
+    };
+
+    // ===== 작업 상태 관리 시스템 =====
+    const TaskStateManager = {
+        STORAGE_KEY: 'wavemaster_task_state',
+        STUCK_TIMEOUT: 5 * 60 * 1000, // 5분
+
+        /**
+         * 작업 상태 저장
+         */
+        saveState: function(taskName, progress) {
+            const stateData = {
+                taskName: taskName,
+                progress: progress,
+                currentStep: state.currentStep,
+                timestamp: Date.now(),
+                inProgress: true
+            };
+            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(stateData));
+            state.lastActivityTime = Date.now();
+            state.taskInProgress = true;
+        },
+
+        /**
+         * 작업 완료 표시
+         */
+        markComplete: function() {
+            const stateData = {
+                inProgress: false,
+                timestamp: Date.now()
+            };
+            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(stateData));
+            state.taskInProgress = false;
+        },
+
+        /**
+         * 작업 상태 로드
+         */
+        loadState: function() {
+            try {
+                const saved = localStorage.getItem(this.STORAGE_KEY);
+                if (!saved) return null;
+                return JSON.parse(saved);
+            } catch(e) {
+                console.error('상태 로드 실패:', e);
+                return null;
+            }
+        },
+
+        /**
+         * Stuck 상태 감지
+         */
+        detectStuck: function() {
+            const savedState = this.loadState();
+            if (!savedState || !savedState.inProgress) {
+                return { isStuck: false };
+            }
+
+            const elapsed = Date.now() - savedState.timestamp;
+            const isStuck = elapsed > this.STUCK_TIMEOUT;
+
+            return {
+                isStuck: isStuck,
+                taskName: savedState.taskName,
+                progress: savedState.progress,
+                elapsedMinutes: Math.floor(elapsed / 60000),
+                stuckDuration: elapsed
+            };
+        },
+
+        /**
+         * 작업 초기화
+         */
+        reset: function() {
+            localStorage.removeItem(this.STORAGE_KEY);
+            state.currentStep = 1;
+            state.taskInProgress = false;
+            setStep(1);
+        },
+
+        /**
+         * 주기적 상태 업데이트 (작업 진행 중 호출)
+         */
+        updateActivity: function() {
+            const savedState = this.loadState();
+            if (savedState && savedState.inProgress) {
+                savedState.timestamp = Date.now();
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(savedState));
+                state.lastActivityTime = Date.now();
+            }
+        }
     };
     
     // ===== 유틸리티 함수 =====
@@ -533,13 +626,68 @@
         return '₩' + Math.floor(num).toLocaleString('ko-KR');
     }
     
-    function showAlert(msg, type = 'success') {
+    function showAlert(msg, type = 'success', duration = 5000) {
         const area = document.getElementById('alertArea');
         const alert = document.createElement('div');
         alert.className = `alert alert-${type}`;
         alert.textContent = msg;
         area.appendChild(alert);
-        setTimeout(() => alert.remove(), 5000);
+        if (duration > 0) {
+            setTimeout(() => alert.remove(), duration);
+        }
+        return alert;
+    }
+
+    function showStuckAlert(stuckInfo) {
+        const area = document.getElementById('alertArea');
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-error';
+        alert.style.display = 'flex';
+        alert.style.flexDirection = 'column';
+        alert.style.gap = '12px';
+
+        const message = document.createElement('div');
+        message.innerHTML = `
+            <strong>⚠️ 중단된 작업이 감지되었습니다</strong><br>
+            작업: ${stuckInfo.taskName}<br>
+            마지막 활동: ${stuckInfo.elapsedMinutes}분 전<br>
+            진행률에 변화가 없습니다.
+        `;
+
+        const btnContainer = document.createElement('div');
+        btnContainer.style.display = 'flex';
+        btnContainer.style.gap = '8px';
+
+        const resetBtn = document.createElement('button');
+        resetBtn.textContent = '🔄 작업 초기화';
+        resetBtn.className = 'btn';
+        resetBtn.style.marginTop = '0';
+        resetBtn.style.padding = '8px 16px';
+        resetBtn.style.fontSize = '0.9rem';
+        resetBtn.onclick = function() {
+            TaskStateManager.reset();
+            alert.remove();
+            showAlert('✅ 작업이 초기화되었습니다. 처음부터 다시 시작하세요.');
+        };
+
+        const ignoreBtn = document.createElement('button');
+        ignoreBtn.textContent = '무시';
+        ignoreBtn.className = 'btn';
+        ignoreBtn.style.marginTop = '0';
+        ignoreBtn.style.padding = '8px 16px';
+        ignoreBtn.style.fontSize = '0.9rem';
+        ignoreBtn.style.background = '#6b7280';
+        ignoreBtn.onclick = function() {
+            TaskStateManager.markComplete();
+            alert.remove();
+        };
+
+        btnContainer.appendChild(resetBtn);
+        btnContainer.appendChild(ignoreBtn);
+
+        alert.appendChild(message);
+        alert.appendChild(btnContainer);
+        area.appendChild(alert);
     }
     
     function setStep(step) {
@@ -720,60 +868,82 @@
             showAlert('CSV 파일을 먼저 업로드하세요', 'error');
             return;
         }
-        
+
+        // 작업 시작 - 상태 저장
+        TaskStateManager.saveState('기술적 분석', 0);
+
         setStep(2);
         const btn = document.getElementById('analyzeBtn');
         btn.disabled = true;
         btn.innerHTML = '<span class="loading"></span> 분석 중...';
-        
+
         try {
             const prices = state.csvData.map(d => d.close);
             const current = prices[prices.length - 1];
             const entry = parseFloat(document.getElementById('entryPrice').value) || current;
             const invest = parseFloat(document.getElementById('investment').value);
             const shares = Math.floor(invest / entry);
-            
+
+            // 진행률 업데이트
+            TaskStateManager.saveState('기술적 분석', 25);
+
             // 지표 계산
             const rsi = calculateRSI(prices);
             const macd = calculateMACD(prices);
-            
+
+            // 진행률 업데이트
+            TaskStateManager.saveState('기술적 분석', 50);
+
             // 수익 계산
             const market = document.getElementById('marketSelect').value;
             let profit = 0;
-            
+
             if (market === 'KR') {
                 const result = calcKRFees(invest, entry, current, shares);
                 profit = result.profit;
             } else {
                 profit = (current - entry) * shares;
             }
-            
+
+            // 진행률 업데이트
+            TaskStateManager.saveState('기술적 분석', 75);
+
             // 결과 저장
             state.analysisResult = {
                 current, entry, invest, shares, profit,
                 rsi, macd, prices
             };
-            
+
             // UI 업데이트
             document.getElementById('currentPrice').textContent = fmt(current);
             document.getElementById('profit').textContent = fmt(profit);
             document.getElementById('profitDesc').textContent = profit >= 0 ? '💰 수익' : '⚠️ 손실';
             document.getElementById('rsi').textContent = rsi.current.toFixed(1);
             document.getElementById('macd').textContent = macd.signal;
-            
+
             document.getElementById('ellWave').textContent = 'WAVE_3';
             document.getElementById('ellDesc').textContent = '상승 파동 진행 중';
             document.getElementById('fibLevel').textContent = '61.8%';
             document.getElementById('fibDesc').textContent = '황금비 지지선';
             document.getElementById('kostPhase').textContent = 'B2';
             document.getElementById('kostDesc').textContent = '낙관 국면';
-            
+
             drawChart(state.csvData);
+
+            // 진행률 업데이트
+            TaskStateManager.saveState('기술적 분석', 100);
+
             setStep(3);
+
+            // 작업 완료 - 상태 초기화
+            TaskStateManager.markComplete();
+
             showAlert('✅ 분석 완료!');
-            
+
         } catch(e) {
             showAlert('분석 오류: ' + e.message, 'error');
+            // 오류 발생 시에도 작업 완료 표시
+            TaskStateManager.markComplete();
         } finally {
             btn.disabled = false;
             btn.textContent = '🚀 완전 분석 실행';
@@ -856,8 +1026,67 @@ MACD: ${state.analysisResult.macd.signal}
         });
     });
     
+    // ===== 페이지 로드 시 Stuck 상태 감지 =====
+    function initializeApp() {
+        console.log('✅ WaveMaster Pro Ultimate v1.0 로드 완료!');
+
+        // Stuck 상태 감지
+        const stuckInfo = TaskStateManager.detectStuck();
+        if (stuckInfo.isStuck) {
+            console.warn('⚠️ Stuck 작업 감지:', stuckInfo);
+            // 1초 후 알림 표시 (페이지 로드 완료 후)
+            setTimeout(() => {
+                showStuckAlert(stuckInfo);
+            }, 1000);
+        } else {
+            console.log('✓ 정상 상태');
+        }
+
+        // 작업 초기화 버튼 추가
+        addResetButton();
+    }
+
+    // ===== 수동 초기화 버튼 추가 =====
+    function addResetButton() {
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        if (!analyzeBtn) return;
+
+        const container = analyzeBtn.parentElement;
+        if (!container) return;
+
+        // 이미 추가되었는지 확인
+        if (document.getElementById('resetTaskBtn')) return;
+
+        const resetBtn = document.createElement('button');
+        resetBtn.id = 'resetTaskBtn';
+        resetBtn.className = 'btn';
+        resetBtn.style.background = '#ef4444';
+        resetBtn.style.marginTop = '8px';
+        resetBtn.textContent = '🔄 작업 상태 초기화';
+        resetBtn.title = '진행 중인 작업을 강제로 초기화합니다';
+
+        resetBtn.addEventListener('click', function() {
+            if (confirm('작업 상태를 초기화하시겠습니까?\n진행 중인 모든 작업이 중단됩니다.')) {
+                TaskStateManager.reset();
+                showAlert('✅ 작업이 초기화되었습니다.');
+
+                // UI 초기화
+                document.getElementById('currentPrice').textContent = '--';
+                document.getElementById('profit').textContent = '--';
+                document.getElementById('profitDesc').textContent = '-';
+                document.getElementById('rsi').textContent = '--';
+                document.getElementById('macd').textContent = '--';
+
+                state.csvData = null;
+                state.analysisResult = null;
+            }
+        });
+
+        container.appendChild(resetBtn);
+    }
+
     // 초기화
-    console.log('✅ WaveMaster Pro Ultimate v1.0 로드 완료!');
+    initializeApp();
     </script>
 </body>
 </html>
