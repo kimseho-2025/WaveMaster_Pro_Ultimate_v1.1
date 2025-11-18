@@ -1022,8 +1022,7 @@
             const current = prices[prices.length - 1];
             const entry = parseFloat(document.getElementById('entryPrice').value) || current;
             const invest = parseFloat(document.getElementById('investment').value);
-            const shares = Math.floor(invest / entry);
-            
+
             // 지표 계산
             const rsi = calculateRSI(prices);
             const macd = calculateMACD(prices);
@@ -1035,11 +1034,11 @@
             if (market === 'KR') {
                 profitResult = ProfitCalculator.calculateKR(invest, entry, current);
             } else {
-                const shares = Math.floor(invest / entry);
+                const sharesUS = Math.floor(invest / entry);
                 profitResult = {
-                    netProfit: (current - entry) * shares,
+                    netProfit: (current - entry) * sharesUS,
                     returnRate: (current - entry) / entry,
-                    shares: shares
+                    shares: sharesUS
                 };
             }
 
